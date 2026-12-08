@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What's On</title>
+<meta name="theme-color" content="#1f2a44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="What's On">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root {
+    --bg: #f6f3ee; --card: #fff; --ink: #1f2a44; --muted: #6b7280; --line: #e7e2d9;
+    --accent: #1f2a44;
+    --p0: #7c3aed; --p1: #15803d; --p2: #b45309; --p3: #be185d; --p4: #0e7490;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11151f; --card: #1a2030; --ink: #eef0f5; --muted: #9aa3b5; --line: #2a3246; --accent: #eef0f5;
+            --p0: #a78bfa; --p1: #4ade80; --p2: #fbbf24; --p3: #f472b6; --p4: #22d3ee; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg);
+    padding: calc(env(safe-area-inset-top) + 14px) 18px 10px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0 0 10px; font-size: 26px; letter-spacing: -0.02em; }
+  .filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .filters button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 14px; }
+  .filters button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  main { padding: 6px 14px calc(env(safe-area-inset-bottom) + 30px); max-width: 640px; margin: 0 auto; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+    margin: 22px 4px 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 13px 14px; margin-bottom: 10px; display: grid; grid-template-columns: 58px 1fr; gap: 0 12px; }
+  .card.now { border-color: var(--accent); border-width: 2px; }
+  .time { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .ch { font-size: 12px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+  .title { font-weight: 650; font-size: 17px; line-height: 1.25; }
+  .title small { font-weight: 400; color: var(--muted); }
+  .sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .who { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .who span { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
+  .who span.mention { font-weight: 500; font-style: italic; }
+  details { grid-column: 2; margin-top: 6px; font-size: 14px; color: var(--muted); }
+  summary { cursor: pointer; list-style: none; font-size: 13px; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary { display: none; }
+  .empty { text-align: center; color: var(--muted); padding: 50px 20px; }
+  .notify { margin: 26px 4px 0; padding: 14px; border: 1px dashed var(--line); border-radius: 14px;
+    font-size: 14px; color: var(--muted); }
+  .notify button { font: inherit; font-size: 15px; font-weight: 600; border: 0; border-radius: 10px;
+    background: var(--accent); color: var(--bg); padding: 9px 14px; margin-top: 8px; }
+  .notify button.quiet { background: transparent; color: var(--ink); border: 1px solid var(--line); margin-left: 6px; }
+  .notify p { margin: 12px 0 0; color: var(--ink); }
+  .notify textarea { width: 100%; margin-top: 10px; font: 11px/1.3 ui-monospace, monospace; color: var(--muted);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px; resize: none; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>What's On</h1>
+  <div class="filters" id="filters" role="group" aria-label="Show programmes for"></div>
+</header>
+<main>
+  <div id="list"></div>
+  <div class="notify" id="notify">
+    <div id="notify-msg">Get a morning nudge on the days one of these is on.</div>
+    <button id="notify-btn" type="button">Turn on daily alerts</button>
+    <button id="test-btn" type="button" class="quiet" hidden>Test on this phone</button>
+    <div id="code-box" hidden>
+      <p>Last step: send this code to Shane so the alerts know where to go.</p>
+      <button id="share-btn" type="button">Send the code</button>
+      <textarea id="code" readonly rows="4"></textarea>
+    </div>
+  </div>
+  <footer id="foot"></footer>
+</main>
+<script>
+const TZ = "Europe/Dublin";
+const fmt = (d, o) => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o }).format(d);
+const dayKey = d => fmt(d, { year: "numeric", month: "2-digit", day: "2-digit" });
+let data = null, filter = "Everyone";
+
+// A TV day runs 5am to 5am, so a 00:45 showing sits with the evening before, as in a printed guide.
+const TV_DAY_SHIFT = 5 * 36e5;
+function dayLabel(d) {
+  const tv = new Date(d.getTime() - TV_DAY_SHIFT);
+  const today = new Date(Date.now() - TV_DAY_SHIFT), tomorrow = new Date(today.getTime() + 864e5);
+  const hour = Number(fmt(d, { hour: "numeric", hourCycle: "h23" }));
+  const evening = hour >= 18 || hour < 5;
+  if (dayKey(tv) === dayKey(today)) return evening ? "Tonight" : "Today";
+  if (dayKey(tv) === dayKey(tomorrow)) return evening ? "Tomorrow night" : "Tomorrow";
+  return fmt(tv, { weekday: "long", day: "numeric", month: "long" });
+}
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+
+function render() {
+  const colour = name => `var(--p${data.people.indexOf(name) % 5})`;
+  const now = Date.now();
+  const picks = data.picks.filter(p => filter === "Everyone" || p.people.some(x => x.name === filter));
+  const list = document.getElementById("list");
+  if (!picks.length) {
+    list.innerHTML = `<div class="empty">Nothing coming up in the next few days${filter === "Everyone" ? "" : " for " + esc(filter)}.<br>The listings only run 3–4 days ahead, so check back.</div>`;
+    return;
+  }
+  let html = "", lastDay = "";
+  for (const p of picks) {
+    const s = new Date(p.start), e = new Date(p.stop);
+    // Headings group by day ("Today", "Tomorrow"); the evening wording is for the notification text.
+    const label = { "Tonight": "Today", "Tomorrow night": "Tomorrow" }[dayLabel(s)] || dayLabel(s);
+    if (label !== lastDay) { html += `<h2>${esc(label)}</h2>`; lastDay = label; }
+    const on = s <= now && e > now;
+    const who = p.people.map(x => `<span class="${x.why === "name" && !p.title.includes(x.name.split(" ")[1]) ? "mention" : ""}" style="--c:${colour(x.name)}">${esc(x.name)}</span>`).join("");
+    html += `<article class="card${on ? " now" : ""}">
+      <div><div class="time">${on ? "On now" : fmt(s, { hour: "2-digit", minute: "2-digit" })}</div><div class="ch">${esc(p.channel)}</div></div>
+      <div>
+        <div class="title">${esc(p.title)}${p.film && p.year ? ` <small>(${p.year})</small>` : ""}</div>
+        ${p.subtitle ? `<div class="sub">${esc(p.subtitle)}</div>` : ""}
+        <div class="who">${who}</div>
+      </div>
+      ${p.desc ? `<details><summary>More…</summary>${esc(p.desc)}</details>` : ""}
+    </article>`;
+  }
+  list.innerHTML = html;
+}
+
+function renderFilters() {
+  const el = document.getElementById("filters");
+  el.innerHTML = ["Everyone", ...data.people].map(n =>
+    `<button type="button" aria-pressed="${n === filter}">${esc(n)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (!b) return; filter = b.textContent; renderFilters(); render(); };
+}
+
+async function load() {
+  try {
+    const r = await fetch("data.json", { cache: "no-cache" });
+    data = await r.json();
+  } catch {
+    document.getElementById("list").innerHTML = `<div class="empty">Couldn't load the listings. Check the connection and try again.</div>`;
+    return;
+  }
+  renderFilters(); render();
+  document.getElementById("foot").textContent =
+    `Listings updated ${fmt(new Date(data.built), { weekday: "short", hour: "2-digit", minute: "2-digit" })} · ${data.channels.length} channels`;
+}
+
+// --- notifications -------------------------------------------------------
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+const $ = id => document.getElementById(id);
+const msg = $("notify-msg"), btn = $("notify-btn"), testBtn = $("test-btn");
+
+const b64ToBytes = s => {
+  const b = atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(b, c => c.charCodeAt(0));
+};
+
+function showCode(sub) {
+  $("code").value = JSON.stringify(sub);
+  $("code-box").hidden = false;
+}
+
+async function setupNotify() {
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    msg.innerHTML = isIOS && !standalone
+      ? "To get alerts on iPhone, first add this to the Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open it from there."
+      : "This browser can't show notifications.";
+    btn.hidden = true;
+    return;
+  }
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  if (sub && Notification.permission === "granted") {
+    msg.textContent = "Daily alerts are on. You'll get a nudge in the morning on days one of these is on.";
+    btn.textContent = "Show the code again";
+    testBtn.hidden = false;
+  }
+}
+
+btn.onclick = async () => {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") { msg.textContent = "Notifications are switched off for this app. You can turn them on in the phone's settings."; return; }
+    const reg = await navigator.serviceWorker.ready;
+    const { vapidPublicKey } = await (await fetch("push.json", { cache: "no-cache" })).json();
+    const sub = await reg.pushManager.getSubscription() ||
+      await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(vapidPublicKey) });
+    msg.textContent = "Alerts are allowed on this phone.";
+    testBtn.hidden = false;
+    showCode(sub);
+  } catch (e) {
+    msg.textContent = "Couldn't turn alerts on: " + e.message;
+  }
+};
+
+$("share-btn").onclick = async () => {
+  const text = $("code").value;
+  if (navigator.share) {
+    try { await navigator.share({ title: "What's On alerts code", text }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  await navigator.clipboard?.writeText(text);
+  $("share-btn").textContent = "Copied: paste it into a message";
+};
+
+// A notification made on the phone itself, to check the phone shows them at all.
+testBtn.onclick = async () => {
+  const reg = await navigator.serviceWorker.ready;
+  const next = data?.picks.find(p => new Date(p.stop) > Date.now());
+  const body = next
+    ? `${next.title}, ${next.channel}, ${dayLabel(new Date(next.start)).toLowerCase()} at ${fmt(new Date(next.start), { hour: "2-digit", minute: "2-digit" })}`
+    : "Nothing coming up just yet.";
+  await reg.showNotification("What's On (test)", { body, icon: "icon-192.png", badge: "icon-192.png", tag: "test" });
+};
+
+setupNotify();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+load();
+</script>
+</body>
+</html>

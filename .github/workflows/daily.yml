@@ -1,0 +1,56 @@
+name: Daily listings
+
+on:
+  schedule:
+    - cron: "30 6 * * *"   # 06:30 UTC: 6:30am in winter, 7:30am in summer (Irish time). GitHub may run it a little late.
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      notify:
+        description: "Notification to send"
+        type: choice
+        options: [none, today, test]
+        default: test
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build today's listings
+        run: python build.py
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      # Morning run sends today's picks; a manual run sends whatever was chosen; a code push sends nothing.
+      - name: Send notification
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.notify != 'none')
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
+        run: |
+          pip install --quiet pywebpush==2.5.0
+          if [ "${{ inputs.notify }}" = "test" ]; then python notify.py --test; else python notify.py; fi

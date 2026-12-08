@@ -1,0 +1,113 @@
+{
+  "_notes": [
+    "Channels: one feed id per channel. Irish channels come from the IE feed, UK ones from the UK feed (NI variants of BBC One/Two; UTV is ITV1 in Northern Ireland).",
+    "People: a programme matches a person if (a) their name appears in its title, description or credits, or (b) its title is in their titles list.",
+    "A title match is rejected if both the listing and the title have a year and they differ by more than one.",
+    "Titles marked strict are generic (Macbeth, Cats, Luther...): with no year to check, they also need the person's name in the listing.",
+    "Non-strict titles also match as a prefix, so \"Gardeners' World\" catches \"Gardeners' World Winter Specials\".",
+    "To add a person: python seed_person.py \"Name\" prints a starting titles list from Wikidata to paste in and tidy."
+  ],
+  "feeds": {
+    "ie": "https://epgshare01.online/epgshare01/epg_ripper_IE1.xml.gz",
+    "uk": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz"
+  },
+  "channels": [
+    { "feed": "ie", "id": "RTE.One.HD.ie", "name": "RTÉ One" },
+    { "feed": "ie", "id": "RTE.Two.HD.ie", "name": "RTÉ2" },
+    { "feed": "ie", "id": "TG4.HD.ie", "name": "TG4" },
+    { "feed": "ie", "id": "Virgin.Media.One.HD.ie", "name": "Virgin Media One" },
+    { "feed": "ie", "id": "Virgin.Media.Two.HD.ie", "name": "Virgin Media Two" },
+    { "feed": "ie", "id": "Virgin.Media.Three.HD.ie", "name": "Virgin Media Three" },
+    { "feed": "ie", "id": "Virgin.Media.Four.HD.ie", "name": "Virgin Media Four" },
+    { "feed": "uk", "id": "BBC.One.NI.HD.uk", "name": "BBC One" },
+    { "feed": "uk", "id": "BBC.Two.NI.HD.uk", "name": "BBC Two" },
+    { "feed": "uk", "id": "BBC.Four.HD.uk", "name": "BBC Four" },
+    { "feed": "uk", "id": "UTV.uk", "name": "ITV1 (UTV)" },
+    { "feed": "uk", "id": "ITV2.HD.uk", "name": "ITV2" },
+    { "feed": "uk", "id": "ITV3.HD.uk", "name": "ITV3" },
+    { "feed": "uk", "id": "ITV4.HD.uk", "name": "ITV4" },
+    { "feed": "uk", "id": "Channel.4.HD.uk", "name": "Channel 4" },
+    { "feed": "uk", "id": "E4.HD.uk", "name": "E4" },
+    { "feed": "uk", "id": "More4.HD.uk", "name": "More4" },
+    { "feed": "uk", "id": "Film4.HD.uk", "name": "Film4" },
+    { "feed": "uk", "id": "Channel.5.HD.uk", "name": "Channel 5" }
+  ],
+  "people": [
+    {
+      "name": "Lucy Worsley",
+      "aliases": ["Lucy Worsley"],
+      "titles": []
+    },
+    {
+      "name": "Monty Don",
+      "aliases": ["Monty Don"],
+      "titles": [
+        { "t": "Gardeners' World" },
+        { "t": "Big Dreams Small Spaces" },
+        { "t": "Around the World in 80 Gardens", "y": 2008 }
+      ]
+    },
+    {
+      "name": "Judi Dench",
+      "aliases": ["Judi Dench", "Dame Judi"],
+      "titles": [
+        { "t": "84 Charing Cross Road", "y": 1987 },
+        { "t": "A Fine Romance", "strict": true },
+        { "t": "A Handful of Dust", "y": 1988 },
+        { "t": "A Room with a View", "y": 1985 },
+        { "t": "A Study in Terror", "y": 1965 },
+        { "t": "All Is True", "y": 2018 },
+        { "t": "Allelujah", "y": 2022 },
+        { "t": "Artemis Fowl", "y": 2020 },
+        { "t": "As Time Goes By" },
+        { "t": "Behaving Badly", "strict": true },
+        { "t": "Belfast", "y": 2021, "strict": true },
+        { "t": "Blithe Spirit", "y": 2020, "strict": true },
+        { "t": "Casino Royale", "y": 2006, "strict": true },
+        { "t": "Cats", "y": 2019, "strict": true },
+        { "t": "Chocolat", "y": 2000, "strict": true },
+        { "t": "Cranford" },
+        { "t": "Return to Cranford" },
+        { "t": "Die Another Day", "y": 2002 },
+        { "t": "Esio Trot", "y": 2015 },
+        { "t": "GoldenEye", "y": 1995 },
+        { "t": "Hamlet", "y": 1996, "strict": true },
+        { "t": "Henry V", "y": 1989, "strict": true },
+        { "t": "Home on the Range", "y": 2004, "strict": true },
+        { "t": "Iris", "y": 2001, "strict": true },
+        { "t": "J. Edgar", "y": 2011 },
+        { "t": "Jack and Sarah", "y": 1995 },
+        { "t": "Jane Eyre", "y": 2011, "strict": true },
+        { "t": "Ladies in Lavender", "y": 2004 },
+        { "t": "Miss Peregrine's Home for Peculiar Children", "y": 2016 },
+        { "t": "Mrs Henderson Presents", "y": 2005 },
+        { "t": "Mrs Brown", "y": 1997 },
+        { "t": "Murder on the Orient Express", "y": 2017, "strict": true },
+        { "t": "My Week with Marilyn", "y": 2011 },
+        { "t": "Nine", "y": 2009, "strict": true },
+        { "t": "Notes on a Scandal", "y": 2006 },
+        { "t": "Philomena", "y": 2013 },
+        { "t": "Pirates of the Caribbean: On Stranger Tides", "y": 2011 },
+        { "t": "Pride & Prejudice", "y": 2005, "strict": true },
+        { "t": "Quantum of Solace", "y": 2008 },
+        { "t": "Red Joan", "y": 2018 },
+        { "t": "Shakespeare in Love", "y": 1998 },
+        { "t": "Six Minutes to Midnight", "y": 2020 },
+        { "t": "Skyfall", "y": 2012 },
+        { "t": "Spectre", "y": 2015, "strict": true },
+        { "t": "Tea with Mussolini", "y": 1999 },
+        { "t": "The Best Exotic Marigold Hotel", "y": 2011 },
+        { "t": "The Second Best Exotic Marigold Hotel", "y": 2015 },
+        { "t": "The Chronicles of Riddick", "y": 2004 },
+        { "t": "The Importance of Being Earnest", "y": 2002, "strict": true },
+        { "t": "The Last of the Blonde Bombshells", "y": 2000 },
+        { "t": "The Shipping News", "y": 2001 },
+        { "t": "The World Is Not Enough", "y": 1999 },
+        { "t": "Tomorrow Never Dies", "y": 1997 },
+        { "t": "Tulip Fever", "y": 2017 },
+        { "t": "Victoria & Abdul", "y": 2017 },
+        { "t": "Wetherby", "y": 1985 }
+      ]
+    }
+  ]
+}

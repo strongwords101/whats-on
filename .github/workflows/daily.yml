@@ -25,9 +25,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -42,8 +39,6 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - id: deploy
-        uses: actions/deploy-pages@v5
 
       # Morning run sends today's picks; a manual run sends whatever was chosen; a code push sends nothing.
       - name: Send notification
@@ -54,3 +49,13 @@ jobs:
         run: |
           pip install --quiet pywebpush==2.5.0
           if [ "${{ inputs.notify }}" = "test" ]; then python notify.py --test; else python notify.py; fi
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

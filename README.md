@@ -19,8 +19,10 @@ python -m http.server 3017 --directory site
 
 Add an entry to `people` in `config.json` with their name, any aliases, and a titles list. Presenters whose shows carry their name (as Lucy Worsley's do) need no titles at all.
 
-## Not done yet
+## Hosting and alerts
 
-- Hosting over HTTPS (needed before it can go on a phone)
-- The daily scheduled build
-- Server-sent "on today" notifications (the service worker already handles `push`; the sender needs VAPID keys and her phone's subscription)
+- Live at https://strongwords101.github.io/whats-on/ (repo `strongwords101/whats-on`, GitHub Pages).
+- `.github/workflows/daily.yml` rebuilds every morning at 06:30 UTC, redeploys, and runs `notify.py`, which pushes "On today" only when something is on.
+- Secrets: `VAPID_PRIVATE_KEY` (local copy in `.secrets/`, never committed) and `PUSH_SUBSCRIPTIONS`, the code the phone shows after "Turn on daily alerts". For more than one phone, store a JSON list of codes.
+- Test a notification: `gh workflow run daily.yml -R strongwords101/whats-on -f notify=test`
+- If alerts stop (a code expires after reinstalling, for example), the run log says so: get a fresh code from the phone and reset the secret.

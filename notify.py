@@ -38,7 +38,7 @@ def todays_picks(data, now=None):
 
 
 def message(picks):
-    lines = [f"{s:%H:%M} {'📻 ' if p.get('radio') else ''}{p['channel']}:{p['title']} ({', '.join(x['name'] for x in p['people'])})"
+    lines = [f"{s:%H:%M} {'📻 ' if p.get('radio') else ''}{p['channel']}: {p['title']} ({', '.join(x['name'] for x in p['people'])})"
              for s, p in picks]
     title = "On today: 1 for you" if len(picks) == 1 else f"On today: {len(picks)} for you"
     return {"title": title, "body": "\n".join(lines), "tag": "daily"}

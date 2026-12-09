@@ -1,5 +1,5 @@
 // Offline shell + latest listings when online; also receives pushed notifications.
-const CACHE = "whats-on-v2";
+const CACHE = "whats-on-v3";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "push.json"];
 
 self.addEventListener("install", e => {

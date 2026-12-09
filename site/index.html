@@ -46,6 +46,11 @@
   .who span { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
     color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
   .who span.mention { font-weight: 500; font-style: italic; }
+  .kind { display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: #fff; border-radius: 4px; padding: 1px 6px; }
+  .kind.tv { background: #2563eb; }
+  .kind.radio { background: #dc2626; }
+  .listen { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; }
   details { grid-column: 2; margin-top: 6px; font-size: 14px; color: var(--muted); }
   summary { cursor: pointer; list-style: none; font-size: 13px; }
   summary::-webkit-details-marker { display: none; }
@@ -119,11 +124,12 @@ function render() {
     const on = s <= now && e > now;
     const who = p.people.map(x => `<span class="${x.why === "name" && !p.title.includes(x.name.split(" ")[1]) ? "mention" : ""}" style="--c:${colour(x.name)}">${esc(x.name)}</span>`).join("");
     html += `<article class="card${on ? " now" : ""}">
-      <div><div class="time">${on ? "On now" : fmt(s, { hour: "2-digit", minute: "2-digit" })}</div><div class="ch">${esc(p.channel)}</div></div>
+      <div><div class="time">${on ? "On now" : fmt(s, { hour: "2-digit", minute: "2-digit" })}</div><div class="ch">${esc(p.channel)}</div><span class="kind ${p.radio ? "radio" : "tv"}">${p.radio ? "Radio" : "TV"}</span></div>
       <div>
         <div class="title">${esc(p.title)}${p.film && p.year ? ` <small>(${p.year})</small>` : ""}</div>
         ${p.subtitle ? `<div class="sub">${esc(p.subtitle)}</div>` : ""}
         <div class="who">${who}</div>
+        ${p.listen ? `<a class="listen" href="${esc(p.listen)}" target="_blank" rel="noopener">${on ? "Listen live" : "Listen"} on ${esc(p.player)} ›</a>` : ""}
       </div>
       ${p.desc ? `<details><summary>More…</summary>${esc(p.desc)}</details>` : ""}
     </article>`;
@@ -148,7 +154,7 @@ async function load() {
   }
   renderFilters(); render();
   document.getElementById("foot").textContent =
-    `Listings updated ${fmt(new Date(data.built), { weekday: "short", hour: "2-digit", minute: "2-digit" })} · ${data.channels.length} channels`;
+    `Listings updated ${fmt(new Date(data.built), { weekday: "short", hour: "2-digit", minute: "2-digit" })} · ${data.channels.length} TV channels${data.stations?.length ? ` · ${data.stations.length} radio stations` : ""}`;
 }
 
 // --- notifications -------------------------------------------------------

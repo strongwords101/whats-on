@@ -30,7 +30,13 @@
     { "feed": "uk", "id": "E4.HD.uk", "name": "E4" },
     { "feed": "uk", "id": "More4.HD.uk", "name": "More4" },
     { "feed": "uk", "id": "Film4.HD.uk", "name": "Film4" },
-    { "feed": "uk", "id": "Channel.5.HD.uk", "name": "Channel 5" }
+    { "feed": "uk", "id": "Channel.5.HD.uk", "name": "Channel 5" },
+    { "feed": "uk", "id": "BBC.R4.FM.uk", "name": "BBC Radio 4", "radio": true,
+      "listen": "https://www.bbc.co.uk/sounds/play/live:bbc_radio_fourfm", "player": "BBC Sounds" },
+    { "feed": "uk", "id": "BBC.R4.Ex.uk", "name": "BBC Radio 4 Extra", "radio": true,
+      "listen": "https://www.bbc.co.uk/sounds/play/live:bbc_radio_four_extra", "player": "BBC Sounds" },
+    { "feed": "uk", "id": "RTÉ.Radio.1.uk", "name": "RTÉ Radio 1", "radio": true,
+      "listen": "https://www.rte.ie/radio/radio1/", "player": "RTÉ Radio" }
   ],
   "people": [
     {

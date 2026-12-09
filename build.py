@@ -71,7 +71,8 @@ def match_person(person, title, text, year):
 def build(cache=None):
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
     now = datetime.now(timezone.utc)
-    wanted = {(c["feed"], c["id"]): c["name"] for c in cfg["channels"]}
+    chans = {(c["feed"], c["id"]): c for c in cfg["channels"]}
+    wanted = {k: c["name"] for k, c in chans.items()}
     picks, seen = [], set()
 
     for key, url in cfg["feeds"].items():
@@ -103,7 +104,10 @@ def build(cache=None):
                 continue
             seen.add(dedupe)
             cats = [c.text for c in p.findall("category") if c.text]
+            cinfo = chans[(key, p.get("channel"))]
+            extra = {"radio": True, "listen": cinfo.get("listen"), "player": cinfo.get("player")} if cinfo.get("radio") else {}
             picks.append({
+                **extra,
                 "title": title,
                 "subtitle": sub,
                 "desc": desc,
@@ -120,7 +124,8 @@ def build(cache=None):
     OUT.write_text(json.dumps({
         "built": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "people": [p["name"] for p in cfg["people"]],
-        "channels": [c["name"] for c in cfg["channels"]],
+        "channels": [c["name"] for c in cfg["channels"] if not c.get("radio")],
+        "stations": [c["name"] for c in cfg["channels"] if c.get("radio")],
         "picks": picks,
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     return picks

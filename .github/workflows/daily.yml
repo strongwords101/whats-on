@@ -1,8 +1,11 @@
 name: Daily listings
 
 on:
+  # GitHub runs schedules late and sometimes drops them, so there are two morning slots (UTC; add an hour
+  # in Irish summer time), off the busy :00/:30 marks. Whichever runs second skips the alert if it was sent.
   schedule:
-    - cron: "30 6 * * *"   # 06:30 UTC: 6:30am in winter, 7:30am in summer (Irish time). GitHub may run it a little late.
+    - cron: "17 5 * * *"   # main run: 05:17 UTC
+    - cron: "47 6 * * *"   # backup:   06:47 UTC
   push:
     branches: [main]
   workflow_dispatch:
@@ -15,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # to see whether today's alert already went out
   pages: write
   id-token: write
 
@@ -40,9 +44,30 @@ jobs:
         with:
           path: site
 
+      # Only one morning alert a day: a scheduled run steps aside if an earlier one today got through
+      # its build job (which is where the alert is sent). Runs never overlap: see concurrency above.
+      - name: Check whether today's alert already went out
+        id: already
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          today=$(date -u +%F)
+          for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow daily.yml --event schedule \
+                        --created ">=$today" --json databaseId --jq ".[].databaseId"); do
+            [ "$id" = "$GITHUB_RUN_ID" ] && continue
+            if gh run view "$id" -R "$GITHUB_REPOSITORY" --json jobs \
+                 --jq '.jobs[] | select(.name == "build") | .conclusion' | grep -q '^success$'; then
+              echo "Run $id already handled today's alert."
+              echo "sent=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No earlier run today: this one sends the alert."
+
       # Morning run sends today's picks; a manual run sends whatever was chosen; a code push sends nothing.
       - name: Send notification
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.notify != 'none')
+        if: (github.event_name == 'schedule' && steps.already.outputs.sent != 'true') || (github.event_name == 'workflow_dispatch' && inputs.notify != 'none')
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}

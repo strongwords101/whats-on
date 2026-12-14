@@ -1,0 +1,16 @@
+# Cloudflare Worker that starts the What's On GitHub workflow every morning.
+# GitHub's own schedule ran 15+ hours late, so Cloudflare's timer does the starting.
+name = "whats-on-trigger"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# No web address: the timer is the only way in.
+workers_dev = false
+
+[triggers]
+crons = ["30 6 * * *"]   # 06:30 UTC every day (7:30am Irish summer time)
+
+[observability]
+enabled = true           # run logs show in the Cloudflare dashboard
+
+# Secret (not in this file): GITHUB_TOKEN, set with `npx wrangler secret put GITHUB_TOKEN`
